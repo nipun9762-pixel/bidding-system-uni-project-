@@ -18,7 +18,12 @@ import {
   MapPin,
   MessageSquare,
   Sparkles,
-  Headphones
+  Headphones,
+  Search,
+  ChevronDown,
+  BadgeCheck,
+  ArrowUpRight,
+  CreditCard
 } from 'lucide-react';
 import heroWhiteSuv from '../assets/hero-white-suv.jpg';
 
@@ -55,51 +60,6 @@ const SEED_USERS = [
   }
 ];
 
-function AnimatedNumber({ value, duration = 1600, isVisible, decimals = 0, suffix = '' }) {
-  const [displayValue, setDisplayValue] = useState(0);
-
-  useEffect(() => {
-    if (!isVisible) {
-      setDisplayValue(0);
-      return;
-    }
-
-    const end = parseFloat(value);
-    const startTime = performance.now();
-    let frameId;
-
-    const updateCounter = (currentTime) => {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      
-      // Smooth cubic ease-out curve
-      const easeOut = 1 - Math.pow(1 - progress, 3);
-      const current = easeOut * end;
-
-      setDisplayValue(current);
-
-      if (progress < 1) {
-        frameId = requestAnimationFrame(updateCounter);
-      } else {
-        setDisplayValue(end);
-      }
-    };
-
-    frameId = requestAnimationFrame(updateCounter);
-    return () => cancelAnimationFrame(frameId);
-  }, [isVisible, value, duration]);
-
-  const formatted = decimals > 0
-    ? displayValue.toFixed(decimals)
-    : Math.floor(displayValue).toLocaleString();
-
-  return (
-    <span className="tabular-nums">
-      {formatted}{suffix}
-    </span>
-  );
-}
-
 export default function AuthPortal({ onLoginSuccess }) {
   // Auth Modal state: boolean (open or closed)
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -116,6 +76,7 @@ export default function AuthPortal({ onLoginSuccess }) {
   const [aboutInView, setAboutInView] = useState(false);
   const [contactInView, setContactInView] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
   const aboutRef = useRef(null);
   const contactRef = useRef(null);
 
@@ -372,127 +333,122 @@ export default function AuthPortal({ onLoginSuccess }) {
     }, 4000);
   };
 
-  // Guest view fallback
-  const handleBrowseAsGuest = () => {
-    onLoginSuccess(SEED_USERS[2]); // Dilini (Buyer) default
-  };
-
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 font-['Plus_Jakarta_Sans',sans-serif]">
       
-      {/* Top Clean Navigation Bar (Sticky / Fixed on Scroll) */}
-      <header className={`fixed top-0 left-0 right-0 z-50 px-6 sm:px-12 transition-all duration-300 flex items-center justify-between ${
-        isScrolled
-          ? 'py-3.5 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm'
-          : 'py-5 bg-gradient-to-b from-white/70 via-white/20 to-transparent'
+      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled ? 'shadow-md' : ''
       }`}>
-        {/* Left: Brand Mark */}
-        <div className="flex items-center gap-10">
-          <div 
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 cursor-pointer select-none group"
-          >
-            <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-wider shadow-sm group-hover:scale-105 transition-transform">
-              AV
+        <div className="bg-[#123b82] text-white">
+          <div className="max-w-7xl mx-auto min-h-16 px-4 sm:px-8 flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="flex items-center gap-2.5 shrink-0 text-left"
+            >
+              <span className="w-9 h-9 rounded-full border-2 border-white/80 flex items-center justify-center text-xs font-black tracking-tight">AV</span>
+              <span className="leading-tight">
+                <span className="block text-base font-extrabold tracking-tight">Avtomat</span>
+                <span className="block text-[9px] uppercase tracking-[0.18em] text-blue-200">Auto Exchange</span>
+              </span>
+            </button>
+
+            <div className="hidden sm:flex flex-1 max-w-xl mx-auto relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="search"
+                placeholder="Sign in to search vehicles"
+                className="w-full rounded-md bg-white text-slate-900 pl-9 pr-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-400"
+                onClick={() => openAuthModal('LOGIN', 'BUYER')}
+                readOnly
+                aria-label="Search vehicles"
+              />
+              <button
+                type="button"
+                onClick={() => openAuthModal('LOGIN', 'BUYER')}
+                className="ml-2 shrink-0 rounded-md bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
+              >
+                Search inventory
+              </button>
             </div>
-            <div className="leading-tight text-left">
-              <span className="font-extrabold text-lg tracking-tight text-slate-900 block font-display">
-                Avtomat
-              </span>
-              <span className="text-[10px] text-blue-600 font-bold block uppercase tracking-wider">
-                AUTO EXCHANGE
-              </span>
+
+            <div className="ml-auto flex items-center gap-3 text-xs font-semibold">
+              <span className="hidden lg:inline text-blue-100">Support: +94 11 234 5678</span>
+              <button type="button" onClick={() => openAuthModal('LOGIN')} className="hover:text-amber-300">Sign in</button>
+              <button
+                type="button"
+                onClick={() => openAuthModal('REGISTER')}
+                className="rounded-md bg-amber-400 px-3.5 py-2 font-bold text-slate-950 hover:bg-amber-300"
+              >
+                Register
+              </button>
             </div>
           </div>
-
-          {/* Smooth Scroll Links (About & Contact) */}
-          <nav className="flex items-center gap-8 text-xs font-semibold text-slate-700">
-            <button 
-              type="button"
-              onClick={() => scrollToSection('about')}
-              className="hover:text-blue-600 transition-colors cursor-pointer"
-            >
-              About Us
-            </button>
-            <button 
-              type="button"
-              onClick={() => scrollToSection('contact')}
-              className="hover:text-blue-600 transition-colors cursor-pointer"
-            >
-              Contact Us
-            </button>
-          </nav>
         </div>
-
-        {/* Right: Login & Sign Up CTA */}
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => openAuthModal('LOGIN')}
-            className="text-xs font-bold text-slate-800 hover:text-blue-600 transition-colors px-3 py-1.5 cursor-pointer"
-          >
-            Login
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openAuthModal('REGISTER')}
-            className="bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-xs px-5 py-2 rounded-full shadow-sm hover:shadow transition-all flex items-center gap-1.5 cursor-pointer"
-          >
-            <span>Sign up</span>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-700" />
-          </button>
-        </div>
+        <nav className="bg-[#17191d] text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 h-10 flex items-center gap-6 overflow-x-auto whitespace-nowrap text-[11px] font-semibold">
+            <button type="button" onClick={() => scrollToSection('how-it-works')} className="text-amber-300">How it works</button>
+            <button type="button" onClick={() => openAuthModal('LOGIN', 'BUYER')} className="hover:text-amber-300">Inventory</button>
+            <button type="button" onClick={() => openAuthModal('LOGIN', 'BUYER')} className="hover:text-amber-300">Live auctions</button>
+            <button type="button" onClick={() => scrollToSection('why-avtomat')} className="hover:text-amber-300">Why Avtomat</button>
+            <button type="button" onClick={() => scrollToSection('contact')} className="hover:text-amber-300">Help & support</button>
+            <button type="button" onClick={() => openAuthModal('REGISTER')} className="ml-auto rounded bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300">Sell your car</button>
+          </div>
+        </nav>
       </header>
 
       {/* ========================================================================= */}
       {/* 1. HERO TOP SECTION WITH SCENIC SUV BACKDROP                             */}
       {/* ========================================================================= */}
-      <section className="relative min-h-screen flex flex-col justify-between overflow-hidden pt-20 sm:pt-24">
+      <section className="relative min-h-[620px] flex flex-col justify-between overflow-hidden bg-white pt-28 sm:pt-32">
         {/* Scenic Landscape Background */}
         <div 
-          className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url(${heroWhiteSuv})` }}
+          className="absolute inset-y-0 right-0 z-0 w-full lg:w-[58%] bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: "url('/images/vehicle-blue-electric.png')" }}
         >
-          {/* Subtle gradient overlay to keep top navigation elements crisp */}
-          <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/10 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/70 to-transparent pointer-events-none" />
         </div>
 
         {/* Hero Content Body */}
-        <div className="relative z-10 px-6 sm:px-12 pt-4 sm:pt-6 pb-16 max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between">
+        <div className="relative z-10 px-6 sm:px-12 pt-5 pb-12 max-w-7xl mx-auto w-full flex-1 flex flex-col justify-between">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             {/* Left Column: Bold Headline & CTA */}
-            <div className="lg:col-span-5 pt-4 sm:pt-6 space-y-6">
-              <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold text-slate-900 tracking-tight leading-[1.06]">
-                Easy, affordable <br />
-                and stress-free <br />
-                <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 bg-clip-text text-transparent">
-                  car buying
-                </span>
+            <div className="lg:col-span-5 pt-4 sm:pt-8 space-y-5">
+              
+              
+              <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-slate-950 tracking-tight leading-[1.08]">
+                Your next car is <br className="hidden sm:block" />
+                <span className="text-blue-700">one bid away.</span>
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-600 max-w-md leading-relaxed font-normal">
-                We're here to make finding and owning your perfect car simple with trusted support, fair pricing, and a smooth experience from start to finish.
+              <p className="text-sm text-slate-600 max-w-md leading-relaxed font-normal">
+                Discover quality vehicles, bid with confidence, and follow every step from winning the auction to delivery.
               </p>
 
-              <div className="pt-2 flex items-center gap-4">
+              <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => openAuthModal('REGISTER')}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-6 py-3 rounded-full shadow-md shadow-blue-600/30 hover:shadow-lg hover:shadow-blue-600/40 transition-all flex items-center gap-2 cursor-pointer group"
+                  className="bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs px-6 py-3 rounded-full shadow-md shadow-blue-700/25 transition-all flex items-center gap-2 cursor-pointer group"
                 >
-                  <span>Shop now</span>
+                  <span>Explore inventory</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </button>
 
                 <button
                   type="button"
-                  onClick={handleBrowseAsGuest}
-                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-4 cursor-pointer"
+                  onClick={() => scrollToSection('how-it-works')}
+                  className="text-xs font-bold text-blue-800 hover:text-blue-950 underline underline-offset-4 cursor-pointer"
                 >
-                  Browse Lots as Guest
+                  How bidding works
                 </button>
+              </div>
+
+              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-[11px] font-semibold text-slate-700">
+                <span className="inline-flex items-center gap-1.5"><BadgeCheck className="w-4 h-4 text-blue-700" /> Verified listings</span>
+                <span className="inline-flex items-center gap-1.5"><Shield className="w-4 h-4 text-blue-700" /> Secure payments</span>
+                <span className="inline-flex items-center gap-1.5"><Truck className="w-4 h-4 text-blue-700" /> Tracked delivery</span>
               </div>
             </div>
 
@@ -500,7 +456,7 @@ export default function AuthPortal({ onLoginSuccess }) {
             <div className="lg:col-span-7 relative flex justify-end">
               
               {/* Top Right Floating Feature Card (Focused on Vehicle Specs without video display) */}
-              <div className="relative bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-white/60 max-w-md w-full space-y-4">
+              <div className="relative mt-8 lg:mt-12 bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-6 shadow-xl border border-slate-200 max-w-md w-full space-y-4">
                 
                 {/* Filter Pills */}
                 <div className="flex items-center gap-2">
@@ -523,29 +479,29 @@ export default function AuthPortal({ onLoginSuccess }) {
                 {/* Model Title & Heading */}
                 <div className="space-y-1">
                   <div className="text-[11px] font-bold text-blue-600 uppercase tracking-wider">
-                    Toyota - RAV4
+                    Avtomat marketplace
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                    Unique design & <span className="text-emerald-600">Eco friendly</span>
+                    Find a vehicle <span className="text-blue-700">that fits your life.</span>
                   </h3>
                   <p className="text-[11px] text-slate-500 leading-relaxed pt-0.5">
-                    A reliable, fuel efficient SUV with smooth hybrid performance
+                    Browse listings, compare details, and follow live bids from one place.
                   </p>
                 </div>
 
                 {/* Key Spec Highlights Grid */}
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
                   <div className="p-2.5 rounded-xl bg-slate-50 text-center">
-                    <div className="text-[10px] text-slate-400 font-medium">Power</div>
-                    <div className="text-xs font-bold text-blue-600">219 HP</div>
+                    <div className="text-[10px] text-slate-400 font-medium">Listings</div>
+                    <div className="text-xs font-bold text-blue-600">Reviewed</div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-50 text-center">
-                    <div className="text-[10px] text-slate-400 font-medium">Drivetrain</div>
-                    <div className="text-xs font-bold text-indigo-600">AWD System</div>
+                    <div className="text-[10px] text-slate-400 font-medium">Auctions</div>
+                    <div className="text-xs font-bold text-indigo-600">Live bids</div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-50 text-center">
-                    <div className="text-[10px] text-slate-400 font-medium">Efficiency</div>
-                    <div className="text-xs font-bold text-emerald-600">40 MPG</div>
+                    <div className="text-[10px] text-slate-400 font-medium">Orders</div>
+                    <div className="text-xs font-bold text-emerald-600">Tracked</div>
                   </div>
                 </div>
 
@@ -555,7 +511,7 @@ export default function AuthPortal({ onLoginSuccess }) {
                   onClick={() => openAuthModal('LOGIN', 'BUYER')}
                   className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span>Place Bid on this Lot</span>
+                  <span>Explore vehicle auctions</span>
                   <ArrowRight className="w-3.5 h-3.5 text-slate-300" />
                 </button>
               </div>
@@ -568,13 +524,102 @@ export default function AuthPortal({ onLoginSuccess }) {
         </div>
       </section>
 
+      <section id="how-it-works" className="bg-white py-16 sm:py-20 px-6 sm:px-12 scroll-mt-28">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700">A simple way to buy</p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">How it works</h2>
+            </div>
+            <button type="button" onClick={() => openAuthModal('REGISTER')} className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900">
+              Get started <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { icon: Search, title: 'Find your vehicle', copy: 'Explore listings and compare vehicle details, seller information, and current bids.' },
+              { icon: UserPlus, title: 'Create your account', copy: 'Register as a buyer to access live auctions and manage your bids in one place.' },
+              { icon: Gavel, title: 'Place your bid', copy: 'Choose your maximum bid and follow the auction as the timer counts down.' },
+              { icon: CheckCircle2, title: 'Win with confidence', copy: 'Get clear next steps and verified payment instructions when you win.' },
+              { icon: CreditCard, title: 'Complete payment', copy: 'Submit payment details securely and follow the review status from your account.' },
+              { icon: Truck, title: 'Track delivery', copy: 'Keep up with dispatch and delivery milestones until your vehicle arrives.' }
+            ].map(({ icon: Icon, title, copy }, index) => (
+              <article key={title} className="rounded-xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><Icon className="h-5 w-5" /></span>
+                  <span className="text-xs font-bold text-slate-300">0{index + 1}</span>
+                </div>
+                <h3 className="mt-4 text-sm font-bold text-slate-950">{title}</h3>
+                <p className="mt-2 text-xs leading-5 text-slate-600">{copy}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="why-avtomat" className="grid lg:grid-cols-2 bg-[#f3f7fc] scroll-mt-28">
+        <div className="min-h-[320px] lg:min-h-[470px] bg-cover bg-center" style={{ backgroundImage: `url(${heroWhiteSuv})` }} role="img" aria-label="Vehicle available through Avtomat auctions" />
+        <div className="flex items-center px-6 py-14 sm:px-12 lg:px-16">
+          <div className="max-w-xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700">Built around buyer confidence</p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">A better way to buy your next car.</h2>
+            <p className="mt-4 text-sm leading-6 text-slate-600">From the first listing to the final delivery, Avtomat brings the important details and next steps into one clear experience.</p>
+            <ul className="mt-6 space-y-3 text-xs font-semibold text-slate-800">
+              <li className="flex items-start gap-2"><BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />Vehicle listings are reviewed before they reach buyers.</li>
+              <li className="flex items-start gap-2"><Shield className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />Payment review and order updates stay visible in your account.</li>
+              <li className="flex items-start gap-2"><Truck className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />Delivery progress is organized into easy-to-follow milestones.</li>
+            </ul>
+            <button type="button" onClick={() => openAuthModal('REGISTER')} className="mt-7 rounded-full bg-blue-700 px-5 py-3 text-xs font-bold text-white hover:bg-blue-800">Join Avtomat</button>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white px-6 py-16 sm:px-12 sm:py-20">
+        <div className="max-w-6xl mx-auto text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700">Your auctions, wherever you are</p>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Tools for every step</h2>
+          <p className="mt-3 text-xs text-slate-600">Everything you need to search, bid, and manage your vehicle purchase.</p>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {[
+              { icon: Car, title: 'Buyer account', copy: 'Save vehicles, place bids, and stay on top of your winning orders.', action: 'Start bidding' },
+              { icon: Gavel, title: 'Seller workspace', copy: 'Create listings and manage your auctions with clear status updates.', action: 'Sell a vehicle' },
+              { icon: Truck, title: 'Delivery tracking', copy: 'Follow shipment milestones and keep important order details close.', action: 'Learn more' }
+            ].map(({ icon: Icon, title, copy, action }, index) => (
+              <article key={title} className="rounded-xl border border-slate-200 p-6 text-left hover:border-blue-200 hover:shadow-md">
+                <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><Icon className="h-5 w-5" /></span>
+                <h3 className="mt-4 text-sm font-bold text-slate-950">{title}</h3>
+                <p className="mt-2 min-h-10 text-xs leading-5 text-slate-600">{copy}</p>
+                <button type="button" onClick={() => openAuthModal(index === 1 ? 'REGISTER' : 'LOGIN', index === 1 ? 'SELLER' : 'BUYER')} className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900">
+                  {action} <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="grid lg:grid-cols-2 bg-[#f3f7fc]">
+        <div className="flex items-center px-6 py-12 sm:px-12 lg:px-16">
+          <div className="max-w-lg">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700">For buyers and sellers</p>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-950">A marketplace built for real people.</h2>
+            <p className="mt-4 text-sm leading-6 text-slate-600">Whether you are finding your next vehicle or bringing one to auction, our platform gives you helpful tools and a clear path forward.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button type="button" onClick={() => openAuthModal('REGISTER', 'BUYER')} className="rounded-full bg-blue-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-800">Join as a buyer</button>
+              <button type="button" onClick={() => openAuthModal('REGISTER', 'SELLER')} className="rounded-full border border-blue-700 px-5 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-50">Become a seller</button>
+            </div>
+          </div>
+        </div>
+        <div className="min-h-[280px] bg-cover bg-center" style={{ backgroundImage: "url('/images/vehicle-blue-electric.png')" }} role="img" aria-label="A car listed on the Avtomat vehicle marketplace" />
+      </section>
+
       {/* ========================================================================= */}
       {/* 2. ABOUT US SECTION (SMOOTH SCROLL ANIMATION & CLEAN DESIGN)              */}
       {/* ========================================================================= */}
       <section 
         id="about" 
         ref={aboutRef}
-        className="py-24 px-6 sm:px-12 bg-white border-t border-slate-100 scroll-mt-16"
+        className="py-24 px-6 sm:px-12 bg-white border-t border-slate-100 scroll-mt-28"
       >
         <div className="max-w-6xl mx-auto space-y-16">
           
@@ -582,12 +627,7 @@ export default function AuthPortal({ onLoginSuccess }) {
           <div className={`text-center max-w-2xl mx-auto space-y-3 transition-all duration-700 transform ${
             aboutInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           }`}>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50/80 border border-blue-200/60 shadow-xs mb-1">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span className="text-xs font-bold tracking-wider text-blue-600 uppercase">
-                Platform Overview
-              </span>
-            </div>
+            
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
               A Modern, Transparent Way to{' '}
               <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 bg-clip-text text-transparent">
@@ -595,8 +635,8 @@ export default function AuthPortal({ onLoginSuccess }) {
               </span>
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              <span className="font-semibold text-blue-600">AUTOS</span> connects certified automotive dealers and prospective buyers through a secure, high-integrity online auction platform featuring{' '}
-              <span className="font-semibold text-emerald-600">escrow slip verification</span> and real-time{' '}
+              <span className="font-semibold text-600">Avtomat</span> connects vehicle sellers and prospective buyers through an online auction platform featuring{' '}
+              <span className="font-semibold text-600">escrow slip verification</span> and real-time{' '}
               <span className="font-semibold text-indigo-600">carrier logistics tracking</span>.
             </p>
           </div>
@@ -612,7 +652,7 @@ export default function AuthPortal({ onLoginSuccess }) {
                 <Gavel className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-base text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
-                <span className="text-blue-600">Competitive</span> Live Bidding
+                <span className="text-600">Competitive</span> Live Bidding
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Bid in real time with <span className="text-blue-600 font-semibold">transparent minimum increments</span>, overtime extensions, and instant notification updates.
@@ -627,10 +667,10 @@ export default function AuthPortal({ onLoginSuccess }) {
                 <Shield className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-base text-slate-900 mb-2 group-hover:text-emerald-600 transition-colors">
-                <span className="text-emerald-600">Escrow Slip</span> Protection
+                <span className="text-600">Escrow Slip</span> Protection
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Winning buyers upload bank payment slips, which are <span className="text-emerald-600 font-semibold">held and verified</span> by administrators before vehicle release.
+                Winning buyers upload bank payment slips, which are <span className="text-600 font-semibold">held and verified</span> by administrators before vehicle release.
               </p>
             </div>
 
@@ -642,10 +682,10 @@ export default function AuthPortal({ onLoginSuccess }) {
                 <Truck className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-base text-slate-900 mb-2 group-hover:text-amber-600 transition-colors">
-                <span className="text-amber-600">Delivery</span> Lifecycle Tracking
+                <span className="text-600">Delivery</span> Lifecycle Tracking
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Managed by State design patterns with <span className="text-amber-600 font-semibold">milestone checkpoint scans</span>, carrier dispatch numbers, and buyer sign-off.
+                Follow <span className="text-600 font-semibold">delivery milestones</span>, carrier updates, and buyer confirmation in your order view.
               </p>
             </div>
 
@@ -657,46 +697,82 @@ export default function AuthPortal({ onLoginSuccess }) {
                 <Award className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-base text-slate-900 mb-2 group-hover:text-purple-600 transition-colors">
-                <span className="text-purple-600">Verified</span> Dealerships
+                <span className="text-600">Verified</span> Dealerships
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Only authenticated sellers with <span className="text-purple-600 font-semibold">clear title records</span> and valid vehicle documentation are approved to list inventory.
+                Seller accounts and vehicle listings are <span className="text-600 font-semibold">reviewed before approval</span> and publication.
               </p>
             </div>
 
           </div>
 
-          {/* Clean Metric Strip with Live Counting Animations & Colorful Gradients */}
+          {/* Platform capabilities */}
           <div className={`pt-10 border-t border-slate-100 grid grid-cols-2 md:grid-cols-4 gap-8 text-center transition-all duration-700 delay-500 transform ${
             aboutInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           }`}>
             <div>
-              <div className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                <AnimatedNumber value={1500} suffix="+" isVisible={aboutInView} />
-              </div>
-              <div className="text-xs text-slate-500 font-semibold mt-1">Vehicles Auctioned</div>
+              <div className="text-sm font-extrabold text-blue-700">Live bidding</div>
+              <div className="text-xs text-slate-500 font-semibold mt-1">Transparent auction activity</div>
             </div>
             <div>
-              <div className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">
-                <AnimatedNumber value={100} suffix="%" isVisible={aboutInView} />
-              </div>
-              <div className="text-xs text-slate-500 font-semibold mt-1">Escrow Protected</div>
+              <div className="text-sm font-extrabold text-blue-700">Secure process</div>
+              <div className="text-xs text-slate-500 font-semibold mt-1">Payment review and order updates</div>
             </div>
             <div>
-              <div className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">
-                <AnimatedNumber value={99.8} decimals={1} suffix="%" isVisible={aboutInView} />
-              </div>
-              <div className="text-xs text-slate-500 font-semibold mt-1">Delivery Success Rate</div>
+              <div className="text-sm font-extrabold text-blue-700">Delivery updates</div>
+              <div className="text-xs text-slate-500 font-semibold mt-1">Follow shipment milestones</div>
             </div>
             <div>
-              <div className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent flex items-center justify-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block" />
-                <span>24/7</span>
-              </div>
-              <div className="text-xs text-slate-500 font-semibold mt-1">Admin Operations Desk</div>
+              <div className="text-sm font-extrabold text-blue-700">Buyer & seller tools</div>
+              <div className="text-xs text-slate-500 font-semibold mt-1">Manage activity in one place</div>
             </div>
           </div>
 
+        </div>
+      </section>
+
+      <section id="faq" className="bg-white px-6 py-16 sm:px-12 sm:py-20 scroll-mt-28">
+        <div className="max-w-6xl mx-auto grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">A clear road ahead</p>
+            <h2 className="mt-3 text-4xl font-extrabold tracking-tight text-slate-950">Payment and delivery, made easier.</h2>
+            <p className="mt-4 text-base leading-7 text-slate-600">Your order page keeps payment review, delivery updates, and next steps together after an auction ends.</p>
+            <div className="mt-6 flex items-start gap-3 rounded-xl bg-[#f3f7fc] p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-blue-700"><CreditCard className="h-5 w-5" /></span>
+              <div>
+                <h3 className="text-sm font-bold text-slate-950">Stay informed at every step</h3>
+                <p className="mt-1 text-sm leading-6 text-slate-600">Review order instructions and follow status updates from your buyer dashboard.</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div className="mb-5 text-center">
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">Need a quick answer?</p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">Frequently asked questions</h2>
+            </div>
+            <div className="divide-y divide-slate-200 border-y border-slate-200">
+              {[
+                ['How do I start bidding?', 'Create a buyer account, browse available auctions, and open a listing to review its details before placing your bid.'],
+                ['Can I sell a vehicle on Avtomat?', 'Yes. Register as a seller to create a vehicle listing. Listings are reviewed before they are shown to buyers.'],
+                ['What happens when I win an auction?', 'Your winning order appears in your account with payment instructions and the next steps for completing the purchase.'],
+                ['How can I track delivery?', 'Open your winning order or the delivery tracking area to view shipment milestones and status updates.'],
+                ['Where can I get help?', 'Use the contact form below or reach our support team by email or phone for assistance.']
+              ].map(([question, answer], index) => (
+                <div key={question}>
+                  <button
+                    type="button"
+                    aria-expanded={openFaq === index}
+                    onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
+                    className="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-slate-800 hover:text-blue-700"
+                  >
+                    {question}
+                    <ChevronDown className={`h-5 w-5 shrink-0 text-blue-700 transition-transform ${openFaq === index ? 'rotate-180' : ''}`} />
+                  </button>
+                  {openFaq === index && <p className="pb-5 pr-8 text-sm leading-6 text-slate-600">{answer}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -706,7 +782,7 @@ export default function AuthPortal({ onLoginSuccess }) {
       <section 
         id="contact" 
         ref={contactRef}
-        className="py-24 px-6 sm:px-12 bg-slate-50 border-t border-slate-200/80 scroll-mt-16"
+        className="py-24 px-6 sm:px-12 bg-slate-50 border-t border-slate-200/80 scroll-mt-28"
       >
         <div className="max-w-5xl mx-auto space-y-12">
           
@@ -714,20 +790,15 @@ export default function AuthPortal({ onLoginSuccess }) {
           <div className={`text-center max-w-xl mx-auto space-y-3 transition-all duration-700 transform ${
             contactInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           }`}>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50/80 border border-blue-200/60 shadow-xs mb-1">
-              <Headphones className="w-3.5 h-3.5 text-blue-600" />
-              <span className="text-xs font-bold tracking-wider text-blue-600 uppercase">
-                Direct Support
-              </span>
-            </div>
+           
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
               Get in Touch with{' '}
-              <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 bg-clip-text text-transparent">
+              <span className="text-blue-600 ">
                 Our Team
               </span>
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Have questions regarding <span className="font-semibold text-blue-600">dealer onboarding</span>, <span className="font-semibold text-emerald-600">bidding limits</span>, or <span className="font-semibold text-indigo-600">payment slip clearance</span>? Send us a message and our support desk will assist you promptly.
+              Have questions regarding <span className="font-semibold text-600">dealer onboarding</span>, <span className="font-semibold text-600">bidding limits</span>, or <span className="font-semibold text-600">payment slip clearance</span>? Send us a message and our support desk will assist you promptly.
             </p>
           </div>
 
@@ -744,8 +815,8 @@ export default function AuthPortal({ onLoginSuccess }) {
                 </div>
                 <div>
                   <div className="text-[11px] font-bold text-blue-600 tracking-wide uppercase">Email Inquiries</div>
-                  <a href="mailto:support@autos-exchange.com" className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                    support@autos-exchange.com
+                  <a href="mailto:support@avtomat.com" className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                    support@avtomat.com
                   </a>
                 </div>
               </div>
@@ -756,8 +827,8 @@ export default function AuthPortal({ onLoginSuccess }) {
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-bold text-emerald-600 tracking-wide uppercase">Customer Hotline</div>
-                  <a href="tel:+94112345678" className="text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">
+                  <div className="text-[11px] font-bold text-blue-600 tracking-wide uppercase">Customer Hotline</div>
+                  <a href="tel:+94112345678" className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                     +94 11 234 5678
                   </a>
                 </div>
@@ -769,8 +840,8 @@ export default function AuthPortal({ onLoginSuccess }) {
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-bold text-amber-600 tracking-wide uppercase">Operations Desk</div>
-                  <div className="text-xs font-bold text-slate-900 group-hover:text-amber-600 transition-colors">
+                  <div className="text-[11px] font-bold text-blue-600 tracking-wide uppercase">Operations Desk</div>
+                  <div className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                     Colombo Automotive Logistics Center
                   </div>
                 </div>
@@ -782,7 +853,7 @@ export default function AuthPortal({ onLoginSuccess }) {
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-bold text-purple-600 tracking-wide uppercase">Support Hours</div>
+                  <div className="text-[11px] font-bold text-blue-600 tracking-wide uppercase">Support Hours</div>
                   <div className="text-xs font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
                     Monday – Saturday: 8:00 AM – 8:00 PM
                   </div>
@@ -876,45 +947,46 @@ export default function AuthPortal({ onLoginSuccess }) {
       {/* ========================================================================= */}
       {/* 4. FOOTER                                                                 */}
       {/* ========================================================================= */}
-      <footer className="bg-slate-900 text-slate-400 py-12 px-6 sm:px-12 border-t border-slate-800 text-xs">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-md bg-slate-800 text-white flex items-center justify-center font-bold text-[10px] tracking-wider">
-              AV
+      <footer className="bg-[#17191d] text-slate-300 px-6 py-12 sm:px-12 text-xs">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="lg:col-span-1">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-[10px] font-black">AV</span>
+                <span className="text-base font-extrabold text-white">Avtomat</span>
+              </div>
+              <p className="mt-3 max-w-xs leading-5 text-slate-400">A clearer way to find, bid on, and buy your next vehicle.</p>
             </div>
-            <div className="leading-tight text-left">
-              <span className="font-bold text-sm text-white block">
-                Avtomat
-              </span>
-              <span className="text-[9px] text-blue-400 font-semibold block uppercase tracking-wider">
-                AUTO EXCHANGE
-              </span>
+            {[
+              { heading: 'Explore', links: [['How it works', 'how-it-works'], ['Why Avtomat', 'why-avtomat'], ['About us', 'about']] },
+              { heading: 'For members', links: [['Find a vehicle', 'login'], ['Sell a vehicle', 'seller'], ['Track an order', 'login']] },
+              { heading: 'Support', links: [['Contact us', 'contact'], ['Frequently asked questions', 'faq'], ['Member services', 'contact']] }
+            ].map(({ heading, links }) => (
+              <div key={heading}>
+                <h3 className="font-bold text-white">{heading}</h3>
+                <ul className="mt-3 space-y-2.5">
+                  {links.map(([label, target]) => (
+                    <li key={label}>
+                      <button
+                        type="button"
+                        onClick={() => target === 'login' ? openAuthModal('LOGIN', 'BUYER') : target === 'seller' ? openAuthModal('REGISTER', 'SELLER') : scrollToSection(target)}
+                        className="text-left text-slate-400 hover:text-white"
+                      >
+                        {label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div>
+              <h3 className="font-bold text-white">Ready to get started?</h3>
+              <p className="mt-3 leading-5 text-slate-400">Create your account and explore the marketplace.</p>
+              <button type="button" onClick={() => openAuthModal('REGISTER')} className="mt-4 rounded-md bg-amber-400 px-4 py-2 font-bold text-slate-950 hover:bg-amber-300">Create an account</button>
             </div>
-            <span className="text-slate-500 text-[11px] ml-3">© 2026 Avtomat Auto Exchange. All rights reserved.</span>
           </div>
-
-          <div className="flex items-center gap-6">
-            <button 
-              type="button" 
-              onClick={() => scrollToSection('about')} 
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              About
-            </button>
-            <button 
-              type="button" 
-              onClick={() => scrollToSection('contact')} 
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Contact
-            </button>
-            <button 
-              type="button" 
-              onClick={() => openAuthModal('LOGIN')} 
-              className="text-blue-400 hover:text-blue-300 font-semibold cursor-pointer"
-            >
-              Portal Login
-            </button>
+          <div className="mt-10 border-t border-white/10 pt-5 text-[10px] text-slate-500">
+            © 2026 Avtomat Auto Exchange. All rights reserved.
           </div>
         </div>
       </footer>
